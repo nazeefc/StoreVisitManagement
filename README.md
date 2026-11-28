@@ -122,7 +122,7 @@ All manual test cases have been executed and confirmed by the developer on a phy
 | Individual Photo Deletion | **VERIFIED** | Removes photo records and physical files with confirmation dialog. |
 | App Close & Reopen Persistence | **VERIFIED** | Tasks and attached photos remain fully intact after closing and reopening the app. |
 | Offline Access (Mock Server Stopped) | **VERIFIED** | Tasks and photos fully accessible with internet disabled and mock server stopped. |
-| Process-Death Session Limitation | **LIMITATION** | Session token is held in-memory; true process death requires online reauthentication. |
+| Process-Death Session Limitation | **HISTORICAL — SUPERSEDED** | Day 16 used in-memory sessions. Day 17 introduced encrypted persistent sessions that restore valid, unexpired sessions across process restart. |
 
 ---
 
@@ -140,7 +140,7 @@ All manual test cases have been executed and confirmed by the developer on a phy
 * **Known Limitations**:
   1. Failed physical file cleanup may leave an orphan JPEG in internal storage.
   2. A task completion database error may hide the task list temporarily.
-  3. **Session Persistence**: Session tokens are held in-memory (`SessionManager`) as required for Day 16. If the operating system terminates the process completely, online reauthentication is required upon relaunch to obtain a new session token before accessing offline task storage. Offline authentication across true process death was not claimed or verified.
+  3. **Historical Session Persistence Limitation (Day 16)**: Session tokens were originally held in memory. This limitation was superseded by Day 17 encrypted persistent session storage using EncryptedSharedPreferences. Valid, unexpired sessions can be restored across process restart. Expired or invalid sessions require reauthentication.
   4. Existing JVM tests have limited production-code coverage.
 
 ---
@@ -262,22 +262,22 @@ Example task request:
 
 The server uses the existing task/photo UUID as the SQLite primary key and photo filename basis. Replaying the same task payload or photo UUID acknowledges the existing record rather than creating another. A strictly newer updatedAt can replace server task state. An identical payload at the same timestamp is acknowledged; a stale or conflicting equal-timestamp payload receives HTTP 409. Local task acknowledgement updates Room only if the sent updatedAt still matches the current row.
 
-Deleting a task sends is_deleted = 1. A SQLite trigger atomically tombstones its child server photo rows when the task tombstone is accepted. Individual photo deletion also sends a tombstone. Physical server image cleanup is not implemented in this milestone.
+Deleting a task sends `is_deleted = 1`. A SQLite trigger atomically tombstones its child server photo rows when the task tombstone is accepted. Individual photo deletion also sends a tombstone. Physical server image cleanup is not implemented in this milestone.
 
 ### Manual device evidence
 
-The following evidence was collected manually before the final corrections:
+The following evidence was collected manually before the final Day 17 corrections:
 
 - Created tasks and captured photos while offline; previewed photos offline.
 - Confirmed pending data remained after force-stop and restart.
 - Restored connectivity and observed automatic synchronization.
-- Network Inspector showed HTTP 500 followed by HTTP 200. The error response was: “Simulated 500 server error for retry testing.” The failed request took 62 ms; the successful request took 39 ms.
-- Checked the server SQLite database after the observed retry; no duplicate task was present.
+- Network Inspector showed HTTP 500 followed by HTTP 200. The error response was “Simulated 500 server error for retry testing.” The failed request took 62 ms; the successful request took 39 ms.
+- Checked the server SQLite database after the observed retry; no duplicate task was present in that observed case.
 - Edited a task offline and confirmed its UUID stayed the same.
-- Deleted a task offline and confirmed is_deleted = 1.
+- Deleted a task offline and confirmed `is_deleted = 1`.
 - Restored synchronization after re-login.
 
-These manual observations describe the tested runs and are not a substitute for unperformed tests listed under limitations.
+These observations describe tested runs and do not replace tests that remain unverified below.
 
 ### Debugging log
 
@@ -287,29 +287,29 @@ These manual observations describe the tested runs and are not a substitute for 
 
 ### Independent review and corrections
 
-The independent Codex review returned REVISION REQUIRED. It identified the Room string-default mismatch, missing child-photo tombstones on task deletion, equal-timestamp stale overwrite risk, and worker exceptions that could be silently reported as success. The implementation now quotes the Room text defaults to match MIGRATION_1_2, tests migration preservation, atomically tombstones server child photos, rejects stale/conflicting timestamps while accepting identical retries, and classifies retryable, permanent, and bounded unexpected worker errors.
+The independent Codex review returned **REVISION REQUIRED**. It identified a Room text-default mismatch, missing child-photo tombstones on task deletion, equal-timestamp stale-overwrite risk, and worker exceptions that could be incorrectly reported as success. Corrections aligned Room defaults with `MIGRATION_1_2`, added migration-preservation tests, atomically tombstoned server child photos, rejected stale/conflicting timestamps while accepting identical retries, and classified transient, permanent, and bounded unexpected worker errors.
 
 No independent Codex re-review has been performed after these corrections.
 
-### Latest verification
+### Latest verification reported for Day 17
 
 - Android debug build: successful.
 - Android JVM unit tests: 10 passed, 0 failed, 0 skipped.
 - Mock-server API tests: 26 passed, 0 failed, 0 skipped.
-- Connected device instrumentation, including the targeted migration test: completed without reported failures. The Gradle tool did not provide an exact test count.
-- git diff --check and git diff --cached --check: passed.
+- Connected-device instrumentation and migration test execution was reported without failures; the exact test count is unavailable. This execution has not been independently reverified here.
+- `git diff --check` and `git diff --cached --check`: reported passed.
 
-### Known limitations
+### Known limitations at the Day 17 review point
 
-- Immediate UI navigation after session expiry is deferred to Day 18.
+- Immediate UI navigation after session expiry was deferred to Day 18.
 - Physical server image cleanup is deferred.
 - A separate Worker-level lost-acknowledgement test was not performed.
-- The manual device evidence above was collected before the final corrections.
-- The independent Codex review has not been repeated after the corrections.
+- The manual evidence above was collected before the final Day 17 corrections.
+- Independent Codex re-review after those corrections remains outstanding.
 
-### Project status and Day 18
+### Project status and Day 18 next steps
 
-Day 17 implementation and the listed verification are complete; the post-correction independent review remains outstanding. Day 18 focuses on debugging and monitoring: add clear sync diagnostics without logging tokens or credentials, verify session-expiry UI handling, and repeat retry/re-login scenarios on a device while observing WorkManager and network behavior.
+Day 17 implementation and the listed verification were completed as reported; the post-correction independent review remains outstanding. Day 18 focuses on debugging and monitoring: add clear sync diagnostics without logging tokens or credentials, verify session-expiry UI handling, and repeat retry/re-login scenarios on a device while observing WorkManager and network behavior.
 
 ---
 
@@ -319,9 +319,9 @@ Day 17 implementation and the listed verification are complete; the post-correct
 Day 18 addresses runtime monitoring, session expiry handling, and robust network failure recovery.
 
 - **Session-Expiry Fix**: Resolved the defect where HTTP 401 responses left users stranded on protected task screens. `SessionManager` now exposes `isSessionValid` as a `StateFlow`, which `MainActivity` observes via lifecycle-aware collection (`repeatOnLifecycle`) to automatically navigate to Login and clear the protected back stack.
-- **Network Failure & Recovery**: Verified offline task creation, automatic synchronization upon reconnection, HTTP 500 retry recovery, socket timeout handling (15s threshold), process termination persistence, and partial mid-sync interruption recovery.
+- **Network Failure & Recovery**: Verified offline task creation, automatic synchronization upon reconnection, HTTP 500 retry recovery, socket timeout handling (15s threshold), and process termination persistence. Mid-sync recovery was partial; the actual in-flight interruption was not conclusively verified.
 
-### Manual Testing Evidence
+### Historical Manual Testing Evidence — November 27, 2026 (Physical Device)
 - Task creation, editing, and completion: **PASS** (**VERIFIED**)
 - All, Pending, and Completed filters: **PASS** (**VERIFIED**)
 - Offline task creation & persistence: **PASS** (**VERIFIED**)
@@ -339,24 +339,37 @@ Day 18 addresses runtime monitoring, session expiry handling, and robust network
 ### Independent Review & Verification
 - **Gradle Build**: Successful (`:app:assembleDebug`).
 - **Unit Tests**: 10 passed, 0 failed (`TaskValidationTest`).
-- **Mock Server Tests**: Not rerun on Day 18. Day 17 recorded 26 passing API tests.
+- **Mock Server Tests**: 26 passed, 0 failed, 0 skipped (node mock-server/test-api.js executed November 28, 2026).
 - **Git Diff Check**: Passed with zero whitespace errors.
 - **Codex Verdict**: **PASS WITH MINOR OBSERVATION** (Note: only reported Day 18 observation is silently caught navigation exceptions).
-- **Outstanding Monitoring Verification**: Actual in-flight interruption, automatic recovery after prolonged backoff, failed-state monitoring demonstration, and dashboard screenshot evidence.
+- **Outstanding Monitoring Verification**: Actual in-flight interruption, automatic recovery after prolonged backoff, and a failed-state monitoring demonstration remain unverified. Genuine Day 19 dashboard and task-list screenshots are now available; they were captured later and do not change the historical Day 18 result.
+
+---
+
+## Day 19 — Final Testing & Release Readiness
+
+### Objectives & Scope
+Day 19 covered stress testing with 100 offline tasks and 50 photos for store `STR-003`, Debug and Release APK builds, screenshot evidence, and project documentation (`doc/ARCHITECTURE.md`, `doc/CURRENT_STATUS.md`, `doc/TEST_REPORT.md`).
+
+### Deliverables & Evidence
+- **Stress-Test Evidence**: The 100 offline tasks and 50 photos were created for `STR-003` (Apex Express Bay), retained across restart, and synchronized. The server checkpoint showed 119 tasks and 58 photos including pre-existing records. Duplicate prevention was observed for the specifically checked UUID and covered by automated idempotency tests; the evidence does not establish a global zero-duplicates result across every stress-test record.
+- **Screenshots**: Actual Day 19 evidence is under `doc/screenshots/day19/`: [03_dashboard.jpeg](doc/screenshots/day19/03_dashboard.jpeg), [02_synced_tasks.jpeg](doc/screenshots/day19/02_synced_tasks.jpeg), [06_offline_tasks.png](doc/screenshots/day19/06_offline_tasks.png), [05_offline_photos.png](doc/screenshots/day19/05_offline_photos.png), and [12_server_uuid_verification.png](doc/screenshots/day19/12_server_uuid_verification.png). The Day 19 evidence directory contains 16 screenshots; earlier placeholder screenshot references have been removed.
+- **APK Artifacts**:
+  - Debug APK: `app/build/outputs/apk/debug/app-debug.apk` — 9,694,746 bytes; debug-signed.
+  - Release APK: `app/build/outputs/apk/release/app-release-unsigned.apk` — 4,384,561 bytes; unsigned and not ready for distribution.
+- **Testing Results**: JVM unit tests: 10 passed, 0 failed, 0 skipped. Mock-server API tests: 26 passed, 0 failed, 0 skipped. Instrumentation and Room migration execution remain unverified (exact count unavailable).
 
 ## Daily Progress
 * **Day 15**: Employee authentication, REST API integration, Assigned Stores Dashboard, and store search.
 * **Day 16**: Offline task CRUD, Room persistence, camera capture, JPEG compression, photo evidence management, UI polish, and physical-device testing.
 * **Day 17**: Offline-first WorkManager synchronization, persistent encrypted session, retry and recovery, server idempotency, timestamp conflict handling, and deletion tombstones.
-* **Day 18**: Debug monitoring, session-expiry bug fix, comprehensive manual device testing, and final documentation completed.
-* **Day 19 onward**: Not started.
+* **Day 18 — PARTIAL**: Session-expiry fix implemented and manually verified. Historical mid-sync interruption remained partial; actual in-flight interruption, prolonged-backoff recovery, and FAILED-state monitoring remain unverified.
+* **Day 19**: Stress testing, Debug and unsigned Release APK builds, documentation, and screenshot evidence were completed as reported. Instrumentation/migration execution and final release signing remain unverified/incomplete.
 
 ---
 
 ## Remaining Submission Tasks
-* Actual in-flight interruption and automatic recovery testing.
-* Automatic recovery after prolonged backoff testing.
-* Failed-state monitoring demonstration.
-* Dashboard screenshot evidence.
-* Final APK submission verification.
-* Git commit and push (performed externally by user).
+* Verify instrumentation and Room migration tests on a connected device and record the exact results.
+* Verify actual in-flight interruption, prolonged-backoff recovery, and FAILED-state behavior.
+* Sign and verify the Release APK before distribution; current artifact is `app-release-unsigned.apk`.
+* Complete final submission review and then handle Git submission separately.
