@@ -268,7 +268,7 @@ Configuration references: [version catalog](../gradle/libs.versions.toml), [app 
 | b5f0aac | Day 18 session-expiry fix and debug-monitoring documentation |
 | 49ce2c9 | Day 19 documentation and screenshot evidence; feature/day18-debug-monitor and origin branch HEAD |
 
-At review time, the current branch was feature/day18-debug-monitor and both HEAD and origin/feature/day18-debug-monitor pointed to 49ce2c9. That establishes the Day 19 commit was pushed. The two new documents, agent.md and doc/DEVELOPMENT_PLAN.md, are untracked and still pending Git submission. No later PR or merge status is established by the available local Git evidence. Do not describe a Day 19 PR as created, merged, or pending without additional evidence.
+Historical Day 19 commit 49ce2c9 was followed by d770195, which committed the corrected instructions and development plan. HEAD and its tracked origin branch now point to d770195 on feature/day18-debug-monitor. The current documentation corrections remain pending submission. Git records Day 16 PR #1 merge 4c46081; later PR/merge status is unverified.
 
 ## 9. Existing Documentation and Evidence Links
 
@@ -296,10 +296,18 @@ Historical milestone evidence should be described as historical only when source
 - [x] Database diagram is available in this retrospective and [architecture documentation](ARCHITECTURE.md).
 - [x] Offline persistence evidence is linked in the [Day 19 screenshot index](#day-19-screenshot-index).
 - [ ] Release APK signing remains pending; the current Release APK is unsigned.
-- [ ] Developer-controlled Git submission of `agent.md` and `doc/DEVELOPMENT_PLAN.md` remains pending.
+- [x] Corrected instructions and development plan committed and pushed in d770195.
+- [ ] Current documentation corrections await developer-controlled Git submission.
 
 ### Remaining verification observations
 
 - Actual in-flight synchronization interruption remains unverified.
 - Automatic recovery after prolonged WorkManager backoff remains unverified.
 - FAILED-state monitoring demonstration remains unverified.
+
+
+## Documentation completion record
+
+Governance and traceability: [AGENTS](../AGENTS.md), [requirements](REQUIREMENTS.md), [decisions](DECISIONS_LOG.md), [review history](CODEX_REVIEW.md).
+
+Day 19 evidence was committed and pushed in 49ce2c9; corrected instructions and development plan were committed and pushed in d770195. Current documentation corrections remain pending submission. Later PR/merge status is unverified; a description draft is not evidence of a created PR.

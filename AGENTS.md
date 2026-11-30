@@ -4,7 +4,7 @@
 
 - **Project**: StoreVisitManagement, an Android field-store visit application for the Android Developer Bootcamp Week 4 milestone.
 - **Purpose**: Support assigned-store access, offline task work, photo evidence, and synchronization through a separate mock REST server.
-- **Status as of November 30, 2026**: Work through Day 19 is represented in source and historical documentation. Recorded results include Debug and Release APK builds, 10 JVM unit tests, 26 mock-server API tests, device observations, and 16 Day 19 screenshots. Some verification remains incomplete: actual in-flight interruption, prolonged-backoff recovery, and FAILED-state monitoring are not verified. The Release APK is unsigned. The two new planning documents remain pending Git submission.
+- **Status as of November 30, 2026**: Work through Day 19 is represented in source and historical documentation. Recorded results include Debug and Release APK builds, 10 JVM unit tests, 26 mock-server API tests, device observations, and 16 Day 19 screenshots. Some verification remains incomplete: actual in-flight interruption, prolonged-backoff recovery, and FAILED-state monitoring are not verified. The Release APK is unsigned. The corrected instructions and development plan were committed in d770195. The current documentation corrections remain pending Git submission.
 - “Verified” means supported by a recorded test result or developer observation; it does not imply production readiness.
 
 ## 2. Actual Build and Dependency Configuration
@@ -58,6 +58,10 @@ Key source: [MainActivity](app/src/main/java/com/example/storevisitmanagement/Ma
 - **Gemini agent**: May help analyze, plan, implement approved changes, run relevant verification, and update approved documentation.
 - **Codex**: Provides independent review of plans, code, security, data integrity, and documentation when requested or required by the approved workflow.
 - **Developer**: Decides scope and approval, reviews changes, ensures understanding of important implementation details, and controls Git submission and release handoff.
+
+### Actual tooling workflow
+
+Gemini is used through Android Studio's built-in agent for approved planning and implementation. Codex provides independent review and may apply explicitly approved corrections. The developer approves scope, understands changes, and controls submission. Cursor is not used; no Cursor configuration is required by this repository workflow. Trainer acceptance of this tool substitution has not been independently confirmed.
 
 ## 5. Mandatory AI Development Workflow
 
@@ -128,3 +132,5 @@ Read-only reviews do not require code changes. Documentation-only changes do not
 - Preserve useful historical Day 15–18 documentation while clearly distinguishing later evidence from contemporaneous observations.
 - Follow repository instructions such as [README](README.md), [architecture documentation](doc/ARCHITECTURE.md), [test report](doc/TEST_REPORT.md), [debug log](doc/DEBUG_LOG.md), and [current status](doc/CURRENT_STATUS.md).
 - Report uncertainty directly rather than filling gaps with invented history, test results, metrics, dates, or review outcomes.
+
+Related documents: [requirements](doc/REQUIREMENTS.md), [decisions](doc/DECISIONS_LOG.md), [review history](doc/CODEX_REVIEW.md), and [development plan](doc/DEVELOPMENT_PLAN.md).
