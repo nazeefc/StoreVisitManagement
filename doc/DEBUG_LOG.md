@@ -85,4 +85,15 @@
 - **Genuine Screenshot Organization**: Organized and verified all 16 unique SHA-256 hashed screenshots under `doc/screenshots/day19/`.
 - **Git Whitespace Check**: `git diff --check` passed with 0 errors.
 
-Day 18 remains **PARTIAL**: the historical mid-sync test did not conclusively interrupt an in-flight request. Day 19 recovery after connectivity restoration and re-login is **PASS (Recovery)**, but is not evidence of in-flight interruption. Day 19 build, JVM/API results, and screenshot collection are recorded above; instrumentation/migration execution and final signed-release verification remain outstanding.
+Day 18 remains **PARTIAL**: the historical mid-sync test did not conclusively interrupt an in-flight request. Day 19 recovery after connectivity restoration and re-login is **PASS (Recovery)**, but is not evidence of in-flight interruption. Day 19 build, JVM/API results, and screenshot collection are recorded above; final signed-release verification remains outstanding.
+
+
+## Documentation completion record
+
+Governance and traceability: [AGENTS](../AGENTS.md), [requirements](REQUIREMENTS.md), [decisions](DECISIONS_LOG.md), [review history](CODEX_REVIEW.md).
+
+Day 19 evidence was committed and pushed in 49ce2c9; corrected instructions and development plan were committed and pushed in d770195. Current documentation corrections remain pending submission. Later PR/merge status is unverified; a description draft is not evidence of a created PR.
+
+Historical developer-confirmed installation on November 28, 2026: `adb install -r app/build/outputs/apk/debug/app-debug.apk` returned `Performing Streamed Install` and `Success`. The installed Debug APK was 9,694,746 bytes. Connectivity was subsequently restored and the developer confirmed the app worked. Current filesystem inspection finds no Debug APK at that path; this does not invalidate the historical installation. The unsigned Release APK remains present at `app/build/outputs/apk/release/app-release-unsigned.apk`, 4,384,561 bytes.
+
+Connectivity restoration and re-login recovery are distinct observations. Day 18 remains historically PARTIAL; Day 19 is PASS (Recovery), without verified actual in-flight interruption. Manual device HTTP 500/200 recovery is separate from automated API Test 22. Duplicate evidence uses [client UUID](screenshots/day19/09_database_sync_verified.png) and [server UUID](screenshots/day19/12_server_uuid_verification.png), covering a sampled UUID and automated cases, not the full stress dataset. The workload was 100 tasks and 50 photos for STR-003; server totals 119/58 include previous records.

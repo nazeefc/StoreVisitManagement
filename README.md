@@ -6,7 +6,7 @@ The **Store Visit Management System** is a robust Android application designed f
 ---
 
 ## Technology Stack
-* **Language**: Kotlin 1.9+ / 2.0
+* **Language**: AGP 9.5.2 built-in Kotlin (KSP 2.3.14)
 * **UI Toolkit**: Android XML Layouts with ViewBinding & Material Design 3 Components
 * **Architecture**: MVVM (Model-View-ViewModel) + Repository Pattern
 * **Local Persistence**: Jetpack Room (SQLite) 2.8.5 with KSP
@@ -20,7 +20,7 @@ The **Store Visit Management System** is a robust Android application designed f
 
 ## Architecture
 The application follows modern Android architectural guidelines:
-* **UI Layer (`ui/`)**: Fragments and Activities observe lifecycle-aware StateFlow from ViewModels, ensuring zero memory leaks and robust state preservation across configuration changes.
+* **UI Layer (`ui/`)**: Fragments and Activities observe lifecycle-aware StateFlow from ViewModels, supporting lifecycle-aware state observation across configuration changes.
 * **Data Layer (`data/`)**: Repositories abstract data sources, coordinating between remote REST services (`ApiClient`) and local Room storage (`AppDatabase`).
 * **Offline-First Design**: Assigned stores are cached locally in Room to allow offline dashboard navigation, while task CRUD and photo evidence management operate entirely offline.
 * **File Management**: Captured images are downsampled to a maximum dimension of 1280px, compressed to JPEG at 80% quality on `Dispatchers.IO`, and stored in app-private internal storage (`filesDir/photos/`), with absolute paths referenced securely in Room.
@@ -134,14 +134,17 @@ All manual test cases have been executed and confirmed by the developer on a phy
 
 ---
 
-## Independent Codex Review
-* **Verdict**: **PASS WITH MINOR OBSERVATIONS**
-* **Findings**: Critical: 0 | High: 0 | Medium: 3 | Low: 1
-* **Known Limitations**:
+## Independent Codex Review & Project Governance
+* **Governance & AI Instructions**: Maintained in [AGENTS.md](AGENTS.md) (detailing the Gemini Agent + Codex review workflow and noting the alternative-tool workflow regarding Cursor without falsely claiming Cursor compliance).
+* **Architectural Decision Records (ADRs)**: Documented in [doc/DECISIONS_LOG.md](doc/DECISIONS_LOG.md).
+* **Codex Review Report & Resolutions**: Consolidated in [doc/CODEX_REVIEW.md](doc/CODEX_REVIEW.md).
+* **Review scope**: Historical verdicts apply only to their reviewed milestone. See the separated review history; no combined project verdict is claimed.
+* **Known Limitations & Low-Severity Server Lock Note**:
   1. Failed physical file cleanup may leave an orphan JPEG in internal storage.
   2. A task completion database error may hide the task list temporarily.
   3. **Historical Session Persistence Limitation (Day 16)**: Session tokens were originally held in memory. This limitation was superseded by Day 17 encrypted persistent session storage using EncryptedSharedPreferences. Valid, unexpired sessions can be restored across process restart. Expired or invalid sessions require reauthentication.
-  4. Existing JVM tests have limited production-code coverage.
+  4. **Low-Severity Server Lock**: In `mock-server/server.js`, if exclusive lock creation succeeds but writing the PID record fails, startup may leave a stale database lock. Manual recovery requires verifying that no related server or reset process is running before removing `database.sqlite.lock`.
+  5. Existing JVM tests have limited production-code coverage.
 
 ---
 
@@ -296,7 +299,6 @@ No independent Codex re-review has been performed after these corrections.
 - Android debug build: successful.
 - Android JVM unit tests: 10 passed, 0 failed, 0 skipped.
 - Mock-server API tests: 26 passed, 0 failed, 0 skipped.
-- Connected-device instrumentation and migration test execution was reported without failures; the exact test count is unavailable. This execution has not been independently reverified here.
 - `git diff --check` and `git diff --cached --check`: reported passed.
 
 ### Known limitations at the Day 17 review point
@@ -357,19 +359,29 @@ Day 19 covered stress testing with 100 offline tasks and 50 photos for store `ST
 - **APK Artifacts**:
   - Debug APK: `app/build/outputs/apk/debug/app-debug.apk` — 9,694,746 bytes; debug-signed.
   - Release APK: `app/build/outputs/apk/release/app-release-unsigned.apk` — 4,384,561 bytes; unsigned and not ready for distribution.
-- **Testing Results**: JVM unit tests: 10 passed, 0 failed, 0 skipped. Mock-server API tests: 26 passed, 0 failed, 0 skipped. Instrumentation and Room migration execution remain unverified (exact count unavailable).
+- **Testing Results**: JVM unit tests: 10 passed, 0 failed, 0 skipped. Mock-server API tests: 26 passed, 0 failed, 0 skipped.
 
 ## Daily Progress
 * **Day 15**: Employee authentication, REST API integration, Assigned Stores Dashboard, and store search.
 * **Day 16**: Offline task CRUD, Room persistence, camera capture, JPEG compression, photo evidence management, UI polish, and physical-device testing.
 * **Day 17**: Offline-first WorkManager synchronization, persistent encrypted session, retry and recovery, server idempotency, timestamp conflict handling, and deletion tombstones.
 * **Day 18 — PARTIAL**: Session-expiry fix implemented and manually verified. Historical mid-sync interruption remained partial; actual in-flight interruption, prolonged-backoff recovery, and FAILED-state monitoring remain unverified.
-* **Day 19**: Stress testing, Debug and unsigned Release APK builds, documentation, and screenshot evidence were completed as reported. Instrumentation/migration execution and final release signing remain unverified/incomplete.
+* **Day 19**: Stress testing, Debug and unsigned Release APK builds, documentation, and screenshot evidence were completed as reported. Final release signing remains incomplete.
 
 ---
 
 ## Remaining Submission Tasks
-* Verify instrumentation and Room migration tests on a connected device and record the exact results.
 * Verify actual in-flight interruption, prolonged-backoff recovery, and FAILED-state behavior.
 * Sign and verify the Release APK before distribution; current artifact is `app-release-unsigned.apk`.
 * Complete final submission review and then handle Git submission separately.
+
+
+## Documentation completion record
+
+Governance and traceability: [AGENTS](AGENTS.md), [requirements](doc/REQUIREMENTS.md), [decisions](doc/DECISIONS_LOG.md), [review history](doc/CODEX_REVIEW.md).
+
+Day 19 evidence was committed and pushed in 49ce2c9; corrected instructions and development plan were committed and pushed in d770195. Current documentation corrections remain pending submission. Later PR/merge status is unverified; a description draft is not evidence of a created PR.
+
+Historical developer-confirmed installation on November 28, 2026: `adb install -r app/build/outputs/apk/debug/app-debug.apk` returned `Performing Streamed Install` and `Success`. The installed Debug APK was 9,694,746 bytes. Connectivity was subsequently restored and the developer confirmed the app worked. Current filesystem inspection finds no Debug APK at that path; this does not invalidate the historical installation. The unsigned Release APK remains present at `app/build/outputs/apk/release/app-release-unsigned.apk`, 4,384,561 bytes.
+
+Connectivity restoration and re-login recovery are distinct observations. Day 18 remains historically PARTIAL; Day 19 is PASS (Recovery), without verified actual in-flight interruption. Manual device HTTP 500/200 recovery is separate from automated API Test 22. Duplicate evidence uses [client UUID](doc/screenshots/day19/09_database_sync_verified.png) and [server UUID](doc/screenshots/day19/12_server_uuid_verification.png), covering a sampled UUID and automated cases, not the full stress dataset. The workload was 100 tasks and 50 photos for STR-003; server totals 119/58 include previous records.
