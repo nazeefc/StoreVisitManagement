@@ -44,3 +44,11 @@ Day 19 evidence was committed and pushed in 49ce2c9; corrected instructions and 
 Historical developer-confirmed installation on November 28, 2026: `adb install -r app/build/outputs/apk/debug/app-debug.apk` returned `Performing Streamed Install` and `Success`. The installed Debug APK was 9,694,746 bytes. Connectivity was subsequently restored and the developer confirmed the app worked. Current filesystem inspection finds no Debug APK at that path; this does not invalidate the historical installation. The unsigned Release APK remains present at `app/build/outputs/apk/release/app-release-unsigned.apk`, 4,384,561 bytes.
 
 Connectivity restoration and re-login recovery are distinct observations. Day 18 remains historically PARTIAL; Day 19 is PASS (Recovery), without verified actual in-flight interruption. Manual device HTTP 500/200 recovery is separate from automated API Test 22. Duplicate evidence uses [client UUID](screenshots/day19/09_database_sync_verified.png) and [server UUID](screenshots/day19/12_server_uuid_verification.png), covering a sampled UUID and automated cases, not the full stress dataset. The workload was 100 tasks and 50 photos for STR-003; server totals 119/58 include previous records.
+
+## UI Animation Enhancement — latest reported verification
+
+- The developer reports manual testing for the animation milestone is complete. This is a developer report; no animation test suite or latest device run was independently executed for this documentation update.
+- The latest Debug APK build was reported successful in 44 seconds. Installation after the final build was not verified.
+- The implementation report describes a full-screen 2,000 ms confetti effect after successful local task completion, task/photo removal effects, login error styling/shake, reduced-motion guards, and RecyclerView child-content animation that preserves root ItemAnimator ownership.
+- WorkManager synchronization was observed to be delayed after reconnection while constraints/backoff applied, then recovered after connectivity restoration and re-login. No claim of immediate scheduling is made.
+- The latest independent Codex re-review remains pending. The existing 10 JVM and 26 API test results above are historical Day 19 results and were not rerun for this UI milestone.

@@ -311,3 +311,18 @@ Historical milestone evidence should be described as historical only when source
 Governance and traceability: [AGENTS](../AGENTS.md), [requirements](REQUIREMENTS.md), [decisions](DECISIONS_LOG.md), [review history](CODEX_REVIEW.md).
 
 Day 19 evidence was committed and pushed in 49ce2c9; corrected instructions and development plan were committed and pushed in d770195. Current documentation corrections remain pending submission. Later PR/merge status is unverified; a description draft is not evidence of a created PR.
+
+## 11. UI Animation Enhancement — Retrospective Update
+
+This is a later presentation milestone on the existing application; it does not change the Day 15–19 functional scope or the Room/API/WorkManager architecture.
+
+- **Implementation:** Activity/Fragment entrances and button feedback, login field and card errors, navigation transitions, dialog entrance, task checkbox feedback, photo thumbnail entrance, and a 2,000 ms full-screen confetti overlay. The overlay measures its own height to calculate particle travel and removes itself after completion.
+- **Deletion motion:** ChildContentItemAnimator delegates item-root changes to DefaultItemAnimator and animates child content. The task-specific shrink/left-slide is marked only after a successful task deletion. Filter changes use the neutral default transition. The task list remains visible until removal animations finish before showing the empty state. Photo removal uses a child-content shrink/fade.
+- **Completion event:** TaskViewModel emits a task ID plus unique action ID only after local completion succeeds and a confirmation read shows the task completed. The Fragment drops stale or duplicate events. Existing completion writes are not suppressed or serialized.
+- **Crash investigation:** A device-reported Tmp detached view should be removed from RecyclerView before it can be recycled exception traced to cancelling the item-root ViewPropertyAnimator during RecyclerView rebinding. The correction separates custom child-content animation from RecyclerView root animation ownership. The latest runtime recurrence check remains unverified.
+- **Reduced motion:** Custom/property animation entry points check ValueAnimator.areAnimatorsEnabled() where applicable; RecyclerView continues to manage item-root effects.
+- **Manual evidence and build:** The developer reports manual testing complete and a latest Debug build successful in 44 seconds. Installation after that final build was not verified. The final independent Codex re-review of the latest corrections is pending.
+- **Synchronization observation:** WorkManager did not synchronize immediately after reconnect; network constraints/backoff introduced a delay. Recovery was later observed after connectivity restoration and re-login. This remains an observation, not a scheduling guarantee.
+- **Architecture decision:** No changes were made to Room, authentication, API, repository, camera processing, or synchronization/business logic. The existing architecture is preserved.
+
+Source references: [ConfettiView](../app/src/main/java/com/example/storevisitmanagement/ui/util/ConfettiView.kt), [TaskListAdapter](../app/src/main/java/com/example/storevisitmanagement/ui/tasks/TaskListAdapter.kt), [TaskListFragment](../app/src/main/java/com/example/storevisitmanagement/ui/tasks/TaskListFragment.kt), [TaskViewModel](../app/src/main/java/com/example/storevisitmanagement/ui/tasks/TaskViewModel.kt), [LoginFragment](../app/src/main/java/com/example/storevisitmanagement/ui/auth/LoginFragment.kt), and [StoreListFragment](../app/src/main/java/com/example/storevisitmanagement/ui/stores/StoreListFragment.kt).

@@ -110,3 +110,15 @@ flowchart TD
     AD -->|Yes| J
     AD -->|No| AE["Return Result.success"]
 ```
+
+## 4. UI Animation Layer
+
+Animation behavior is implemented in the existing Activities, Fragments, adapters, and a small custom ConfettiView; it does not add a business/data layer. View and RecyclerView animations are presentation-only.
+
+- MainActivity, LoginFragment, StoreListFragment, and TaskListFragment provide screen entrances, field/error feedback, and button/dialog interactions.
+- TaskListAdapter uses DefaultItemAnimator for item-root removal and movement. Its child-content animation is enabled for a task only after the successful deletion result; other task-list removals retain the neutral default transition. The empty-state panel is displayed after pending item animations complete.
+- Nested photo removal uses a child-content shrink/fade effect. Adapter recycling/reset logic does not cancel RecyclerView-owned item-root animations.
+- ConfettiView covers its parent, uses the measured overlay height for particle travel, and self-removes after 2,000 ms. Task completion events follow a successful local update and carry an action ID to suppress stale/duplicate celebrations.
+- Custom motion checks ValueAnimator.areAnimatorsEnabled() where started. Navigation XML transitions and ordinary Android view animations remain platform-managed.
+
+No Room schema, API, authentication, task repository, camera, or synchronization semantics are changed by the animation layer.

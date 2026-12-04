@@ -385,3 +385,22 @@ Day 19 evidence was committed and pushed in 49ce2c9; corrected instructions and 
 Historical developer-confirmed installation on November 28, 2026: `adb install -r app/build/outputs/apk/debug/app-debug.apk` returned `Performing Streamed Install` and `Success`. The installed Debug APK was 9,694,746 bytes. Connectivity was subsequently restored and the developer confirmed the app worked. Current filesystem inspection finds no Debug APK at that path; this does not invalidate the historical installation. The unsigned Release APK remains present at `app/build/outputs/apk/release/app-release-unsigned.apk`, 4,384,561 bytes.
 
 Connectivity restoration and re-login recovery are distinct observations. Day 18 remains historically PARTIAL; Day 19 is PASS (Recovery), without verified actual in-flight interruption. Manual device HTTP 500/200 recovery is separate from automated API Test 22. Duplicate evidence uses [client UUID](doc/screenshots/day19/09_database_sync_verified.png) and [server UUID](doc/screenshots/day19/12_server_uuid_verification.png), covering a sampled UUID and automated cases, not the full stress dataset. The workload was 100 tasks and 50 photos for STR-003; server totals 119/58 include previous records.
+
+## UI Animation Enhancement
+
+This milestone adds presentation-only motion to the existing Android app. The MVVM, Room, authentication, API, repository, camera processing, and WorkManager behavior remain in place.
+
+- **Confetti and completion:** A full-screen overlay animates colourful particles for 2,000 ms. Its travel distance is based on the overlay height. A unique action ID is paired with the task ID; the event is emitted only after a successful local completion update and confirmation read.
+- **Task and photo removal:** A child-content animator uses shrink/fade and a leftward slide for a task row only after deletion succeeds. Photo removal uses shrink/fade. RecyclerView's DefaultItemAnimator retains ownership of item roots and position changes. Filter-driven task removals use the default transition, and the empty-state panel waits for removal animations to finish.
+- **Login errors:** Material TextInputLayout errors style invalid/empty fields. Invalid credentials retain the existing message and shake; network/server errors animate the login card without labeling the entered credentials invalid.
+- **Other motion:** Existing screen/list entrances, navigation transitions, and button interactions use view or RecyclerView animations. Custom motion checks whether system animators are enabled before starting.
+
+### Animation milestone verification
+
+The developer reports manual testing for this milestone is complete. The latest Debug APK build was reported successful in 44 seconds. The APK was not installed again after that final build, and a final independent Codex re-review of these latest corrections remains pending. The reported completion is not an independently executed test result.
+
+During synchronization observations, WorkManager did not run immediately after connectivity was restored; the developer observed a delay while the network constraint/backoff conditions settled. Synchronization subsequently recovered after connectivity restoration and re-login. This is an observation, not a guarantee of immediate WorkManager execution.
+
+### RecyclerView crash and correction
+
+A reported crash occurred when binding a task checkbox: IllegalArgumentException: Tmp detached view should be removed from RecyclerView before it can be recycled. The trace pointed to cancellation of the item root's ViewPropertyAnimator while RecyclerView's DefaultItemAnimator was managing that root. The correction keeps root animation ownership with DefaultItemAnimator; the custom removal effect animates child content and resets only its own child animation. The latest corrections also restrict the task-specific effect to confirmed task deletion and defer the empty state until removal animations finish. Runtime crash recurrence has not been independently retested after these changes.

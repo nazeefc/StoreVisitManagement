@@ -163,3 +163,12 @@ These decisions are reconstructed from current source and [development history](
 - **Trade-offs:** Cursor substitution acceptance is unconfirmed.
 - **Implementation:** [source](../AGENTS.md).
 - **Verification status:** Documented workflow; not a claim of trainer acceptance.
+
+## ADR-19: Keep animation effects in the presentation layer
+
+- **Context:** The UI Animation Enhancement adds expressive motion to existing login, store, task, photo, and navigation interactions.
+- **Selected approach:** Use existing Android view animation APIs, XML navigation animations, RecyclerView's DefaultItemAnimator, and a lightweight custom ConfettiView. Keep task data operations and authentication flows unchanged.
+- **Rationale:** Presentation effects can improve feedback without moving business behavior out of existing ViewModels and repositories.
+- **Trade-offs:** RecyclerView root animations must remain owned by its ItemAnimator; custom effects therefore target child content. The UI must distinguish successful task deletions from filter-driven list removals and keep a last row visible until its exit animation finishes. Device-level animation and accessibility behavior still needs regression verification after the latest changes.
+- **Implementation:** [ConfettiView](../app/src/main/java/com/example/storevisitmanagement/ui/util/ConfettiView.kt), [TaskListAdapter](../app/src/main/java/com/example/storevisitmanagement/ui/tasks/TaskListAdapter.kt), [TaskListFragment](../app/src/main/java/com/example/storevisitmanagement/ui/tasks/TaskListFragment.kt), [TaskViewModel](../app/src/main/java/com/example/storevisitmanagement/ui/tasks/TaskViewModel.kt), [LoginFragment](../app/src/main/java/com/example/storevisitmanagement/ui/auth/LoginFragment.kt), [StoreListFragment](../app/src/main/java/com/example/storevisitmanagement/ui/stores/StoreListFragment.kt), and [navigation graph](../app/src/main/res/navigation/nav_graph.xml).
+- **Verification status:** Developer reports manual testing complete and the latest Debug build successful in 44 seconds. Installation after that build is unverified; independent Codex re-review of the latest corrections is pending. No new test result is asserted here.
