@@ -23,18 +23,26 @@ class PhotoAdapter(
     private val onDeletePhoto: (PhotoEntity) -> Unit
 ) : ListAdapter<PhotoEntity, PhotoAdapter.PhotoViewHolder>(PhotoDiffCallback()) {
 
+    private val animatedPhotoIds = mutableSetOf<String>()
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PhotoViewHolder {
         val binding = ItemPhotoThumbBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return PhotoViewHolder(binding, viewLifecycleOwner, onPhotoClick, onDeletePhoto)
     }
 
     override fun onBindViewHolder(holder: PhotoViewHolder, position: Int) {
-        holder.bind(getItem(position))
+        val photo = getItem(position)
+        holder.bind(photo, animatedPhotoIds.add(photo.id))
+    }
+
+    override fun onViewDetachedFromWindow(holder: PhotoViewHolder) {
+        holder.resetAnimation()
+        super.onViewDetachedFromWindow(holder)
     }
 
     override fun onViewRecycled(holder: PhotoViewHolder) {
-        super.onViewRecycled(holder)
         holder.cancelLoad()
+        super.onViewRecycled(holder)
     }
 
     class PhotoViewHolder(
@@ -46,14 +54,23 @@ class PhotoAdapter(
 
         private var loadJob: Job? = null
 
+        fun resetAnimation() {
+            binding.ivPhotoThumb.animate().cancel()
+            binding.ivPhotoThumb.scaleX = 1f
+            binding.ivPhotoThumb.scaleY = 1f
+            binding.ivPhotoThumb.alpha = 1f
+        }
+
         fun cancelLoad() {
             loadJob?.cancel()
             loadJob = null
             binding.ivPhotoThumb.setImageDrawable(null)
             binding.tvPhotoSyncBadge.text = ""
+            resetAnimation()
         }
 
-        fun bind(photo: PhotoEntity) {
+        fun bind(photo: PhotoEntity, shouldAnimateEntrance: Boolean) {
+            resetAnimation()
             binding.ivPhotoThumb.setImageDrawable(null)
             loadJob?.cancel()
 
@@ -74,6 +91,13 @@ class PhotoAdapter(
                     binding.tvPhotoSyncBadge.setTextColor(Color.parseColor("#D97706"))
                     binding.tvPhotoSyncBadge.setBackgroundColor(Color.parseColor("#FEF3C7"))
                 }
+            }
+
+            if (shouldAnimateEntrance && android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                binding.ivPhotoThumb.alpha = 0f
+                binding.ivPhotoThumb.scaleX = 0.8f
+                binding.ivPhotoThumb.scaleY = 0.8f
+                binding.ivPhotoThumb.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(250).start()
             }
 
             loadJob = viewLifecycleOwner.lifecycleScope.launch {

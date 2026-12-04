@@ -73,3 +73,11 @@ This checklist reflects the supplied trainer outcomes and retrospective delivery
 - [ ] Sign Release before distribution if Release distribution is selected.
 
 Instrumentation/Room migration test execution is not part of the approved Day 19 mandatory or pending checklist. No executed/passed result is claimed. Existing in-flight interruption, prolonged-backoff and FAILED monitoring gaps remain disclosed limitations rather than newly added trainer requirements.
+
+## UI Animation Enhancement — latest reported status
+
+- The developer reports manual testing of the animation milestone is complete. The latest Debug build was reported successful in 44 seconds.
+- The latest build has not been installed again; installation after that build is unverified. No final independent Codex re-review of the latest animation corrections has been completed.
+- WorkManager synchronization was observed to take time after reconnection while network constraints/backoff were in effect; synchronization later recovered after connectivity was restored and the user re-logged in. WorkManager does not promise immediate execution.
+- Animations are presentation-only. RecyclerView owns item-root animation; custom deletion motion targets content children. Reduced-motion checks guard custom/property animation paths.
+- The reported RecyclerView crash root cause and correction are recorded in [README](../README.md#recyclerview-crash-and-correction). No post-correction device reproduction result is claimed.

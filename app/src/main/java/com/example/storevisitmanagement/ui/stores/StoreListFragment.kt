@@ -39,6 +39,23 @@ class StoreListFragment : Fragment() {
         setupRecyclerView()
         setupListeners()
         observeViewModel()
+        setupEntranceAnimations()
+    }
+
+    private fun setupEntranceAnimations() {
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return
+        val headers = listOf(binding.tvGreeting, binding.cardSummary, binding.tilSearch)
+        headers.forEachIndexed { index, v ->
+            v.alpha = 0f
+            v.translationY = 40f
+            v.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(350)
+                .setStartDelay((index * 60).toLong())
+                .setInterpolator(android.view.animation.DecelerateInterpolator())
+                .start()
+        }
     }
 
     private fun setupRecyclerView() {
@@ -55,15 +72,31 @@ class StoreListFragment : Fragment() {
         binding.rvStores.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = storeAdapter
+            if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                layoutAnimation = android.view.animation.LayoutAnimationController(
+                    android.view.animation.AnimationUtils.loadAnimation(requireContext(), R.anim.slide_in_up),
+                    0.1f
+                )
+            }
         }
     }
 
     private fun setupListeners() {
-        binding.btnLogout.setOnClickListener {
+        binding.btnLogout.setOnClickListener { v ->
+            if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                v.animate().scaleX(0.95f).scaleY(0.95f).setDuration(100).withEndAction {
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(100).start()
+                }.start()
+            }
             viewModel.logout()
         }
 
-        binding.btnRetry.setOnClickListener {
+        binding.btnRetry.setOnClickListener { v ->
+            if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                v.animate().scaleX(0.95f).scaleY(0.95f).setDuration(100).withEndAction {
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(100).start()
+                }.start()
+            }
             binding.etSearch.setText("")
             viewModel.fetchStores("")
         }

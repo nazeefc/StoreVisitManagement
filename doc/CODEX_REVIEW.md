@@ -61,3 +61,16 @@ Resolution evidence: d770195 instructions and development plan; present [AGENTS]
 | Stale submission/installation and wrong client UUID screenshot | Record d770195 completed; current changes pending; historical install success; client 09/server 12. | Existing documents corrected. |
 
 No application fixes, tests, builds or independent runtime verification were performed during this documentation correction. Current documentation awaits developer-controlled submission. See [status](CURRENT_STATUS.md).
+
+## UI Animation Enhancement — review findings and corrections
+
+The prior independent review identified minor issues in the animation implementation:
+
+| Finding | Correction recorded in source | Status |
+|---|---|---|
+| Task-specific shrink/slide was applied to any list removal, including filter changes. | Track pending task deletions, wait for the repository result, and mark a task ID for custom removal only after success. Unmarked task removals use the default ItemAnimator transition. | Correction implemented; latest independent re-review pending. |
+| The last task's removal could be hidden when the empty-state container replaced the RecyclerView. | Keep the RecyclerView visible through item animation and defer the empty-state display until the ItemAnimator reports completion. | Correction implemented; runtime behavior not independently verified. |
+| Some button press animations lacked reduced-motion guards. | Guard store logout/retry and task back/add interactions with ValueAnimator.areAnimatorsEnabled(). | Correction implemented; device-level reduced-motion regression test not reported. |
+| Earlier root-animation cancellation caused a RecyclerView tmpDetached crash. | Leave item roots to DefaultItemAnimator; custom removal effects animate child content and cancel/reset only their own child animations. | Source correction present; no post-correction crash reproduction result claimed. |
+
+The enhancement also retains the 2,000 ms full-screen confetti and login error styling. The developer reports manual testing complete and a latest Debug build successful in 44 seconds; installation after that build is unverified. This document records the findings and code corrections, not an independent final approval.

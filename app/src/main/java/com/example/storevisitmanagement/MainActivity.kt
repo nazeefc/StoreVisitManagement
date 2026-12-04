@@ -32,6 +32,19 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
+            binding.root.alpha = 0f
+            binding.root.scaleX = 0.96f
+            binding.root.scaleY = 0.96f
+            binding.root.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(400)
+                .setInterpolator(android.view.animation.DecelerateInterpolator())
+                .start()
+        }
+
         observeSessionState()
     }
 

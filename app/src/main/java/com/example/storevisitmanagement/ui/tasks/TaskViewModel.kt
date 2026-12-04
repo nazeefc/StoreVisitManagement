@@ -8,8 +8,11 @@ import com.example.storevisitmanagement.data.local.entity.PhotoEntity
 import com.example.storevisitmanagement.data.local.entity.TaskEntity
 import com.example.storevisitmanagement.data.repository.TaskRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -18,6 +21,11 @@ import java.util.UUID
 enum class TaskFilter {
     ALL, PENDING, COMPLETED
 }
+
+data class TaskCompletionEvent(
+    val taskId: String,
+    val actionId: String
+)
 
 sealed class TaskListUiState {
     object Loading : TaskListUiState()
@@ -31,6 +39,13 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow<TaskListUiState>(TaskListUiState.Loading)
     val uiState: StateFlow<TaskListUiState> = _uiState.asStateFlow()
+
+    private val _taskCompletedEvent = MutableSharedFlow<TaskCompletionEvent>(extraBufferCapacity = 16)
+    val taskCompletedEvent: SharedFlow<TaskCompletionEvent> = _taskCompletedEvent.asSharedFlow()
+    private val latestCompletionActionByTask = mutableMapOf<String, String>()
+
+    fun isLatestCompletionAction(event: TaskCompletionEvent): Boolean =
+        latestCompletionActionByTask[event.taskId] == event.actionId
 
     private var currentStoreId: String = ""
     private var currentFilter: TaskFilter = TaskFilter.ALL
@@ -178,6 +193,8 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun toggleTaskCompletion(task: TaskEntity, isCompleted: Boolean) {
+        val actionId = UUID.randomUUID().toString()
+        latestCompletionActionByTask[task.id] = actionId
         val updated = task.copy(
             isCompleted = isCompleted,
             updatedAt = System.currentTimeMillis()
@@ -186,8 +203,24 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             try {
                 taskRepository.updateTask(updated)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.value = TaskListUiState.Error(e.message ?: "Failed to update task status.")
+                return@launch
+            }
+
+            if (!task.isCompleted && isCompleted && isLatestCompletionAction(TaskCompletionEvent(task.id, actionId))) {
+                try {
+                    val persistedTask = taskRepository.getTaskById(task.id)
+                    if (persistedTask?.isCompleted == true && isLatestCompletionAction(TaskCompletionEvent(task.id, actionId))) {
+                        _taskCompletedEvent.tryEmit(TaskCompletionEvent(task.id, actionId))
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // Celebration feedback is optional and must not change the successful update result.
+                }
             }
         }
     }
